@@ -1,8 +1,8 @@
 import os
 import requests
 
-BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+CHAT_ID = os.environ["TELEGRAM_CHAT_ID"].strip()
 
 message = """🤖 Opportunity Hunter
 
@@ -19,10 +19,13 @@ response = requests.post(
     url,
     data={
         "chat_id": CHAT_ID,
-        "text": message
+        "text": message,
     },
-    timeout=30
+    timeout=30,
 )
+
+print("Telegram status:", response.status_code)
+print("Telegram response:", response.text)
 
 response.raise_for_status()
 
