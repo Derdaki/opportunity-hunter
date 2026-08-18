@@ -7,18 +7,28 @@ on:
     - cron: "30 8 * * *"
       timezone: "Africa/Casablanca"
 
+permissions:
+  contents: write
+
+concurrency:
+  group: opportunity-hunter
+  cancel-in-progress: false
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+          cache: "pip"
 
       - name: Install requirements
         run: |
@@ -30,3 +40,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python bot.py
+
+      - name: Save seen opportunities
+        run: |
+          if git diff --quiet seen.json; then
+            echo "No changes in seen.json"
+            exit 0
+          fi
+
+          git config user.name "opportunity-hunter-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add seen.json
+          git commit -m "Update seen opportunities"
+          git push
