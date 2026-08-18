@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
   schedule:
-    - cron: "30 8 * * *"
+    - cron: "20 8 * * *"
       timezone: "Africa/Casablanca"
 
 permissions:
@@ -17,10 +17,9 @@ concurrency:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
-
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -41,7 +40,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python bot.py
 
-      - name: Save seen opportunities
+      - name: Save memory
+        if: always()
         run: |
           if git diff --quiet seen.json; then
             echo "No changes in seen.json"
@@ -52,5 +52,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add seen.json
-          git commit -m "Update seen opportunities"
+          git commit -m "Update opportunity memory"
           git push
